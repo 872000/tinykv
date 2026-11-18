@@ -185,6 +185,17 @@ void store_incr() {
     CHECK(err == "value is not an integer");
 }
 
+void store_incr_negative_value() {
+    KVStore s(fresh_dir());
+    long long r = 0;
+    std::string err;
+    s.set("score", "-5");
+    CHECK(s.incr("score", r, err) && r == -4);  // negative values increment too
+    CHECK(s.incr("score", r, err) && r == -3);
+    std::string v;
+    CHECK(s.get("score", v) && v == "-3");
+}
+
 void store_keys_pattern() {
     KVStore s(fresh_dir());
     s.set("user:1", "a");
@@ -312,6 +323,7 @@ int main() {
     RUN(store_expire_ttl);
     RUN(store_expiry_actually_expires);
     RUN(store_incr);
+    RUN(store_incr_negative_value);
     RUN(store_keys_pattern);
     RUN(store_keys_exact_and_mid_wildcard);
     RUN(store_sweep);
