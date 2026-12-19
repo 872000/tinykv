@@ -56,7 +56,8 @@ A self-contained test runner (no external framework) covers the hash table
 (insert/overwrite/erase, 5000-key resize stress, iteration), store semantics
 (expiry timing, `INCR` on non-integers, `KEYS` glob patterns), persistence
 (snapshot round-trip with TTLs, AOF replay), protocol parsing, and end-to-end
-command dispatch. **18 test cases, 79 assertions — all passing.**
+command dispatch, case-insensitive command names, and `EXPIRE` argument
+validation. **19 test cases, 85 assertions — all passing.**
 
 ## Protocol reference
 

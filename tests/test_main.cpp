@@ -309,6 +309,24 @@ void execute_end_to_end() {
           "-ERR value is not an integer");  // "hello world"
 }
 
+void execute_case_insensitive_and_expire_validation() {
+    KVStore s(fresh_dir());
+    // Command names are matched case-insensitively.
+    CHECK(exec_cmd(s, "set greeting hello") == "+OK");
+    CHECK(exec_cmd(s, "GeT greeting") == "$hello");
+    // EXPIRE rejects non-integer, negative, and partially numeric seconds
+    // instead of silently truncating them.
+    CHECK(exec_cmd(s, "EXPIRE greeting abc") ==
+          "-ERR value is not an integer or out of range");
+    CHECK(exec_cmd(s, "EXPIRE greeting -1") ==
+          "-ERR value is not an integer or out of range");
+    CHECK(exec_cmd(s, "EXPIRE greeting 10x") ==
+          "-ERR value is not an integer or out of range");
+    // An empty argv is an error, not a crash or a silent no-op.
+    std::atomic<bool> flag{false};
+    CHECK(tinykv::execute(s, {}, flag) == "-ERR empty command");
+}
+
 }  // namespace
 
 int main() {
@@ -331,6 +349,7 @@ int main() {
     RUN(persistence_aof_replay);
     RUN(protocol_parse);
     RUN(execute_end_to_end);
+    RUN(execute_case_insensitive_and_expire_validation);
 
     std::cout << "\n" << g_pass << " assertions passed, " << g_fail
               << " failed\n";
